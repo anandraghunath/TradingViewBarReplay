@@ -1,73 +1,114 @@
-# React + TypeScript + Vite
+# TradingView Bar Replay
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A side-by-side chart replay app for comparing two instruments with synchronized timestamp navigation, custom timeframe aggregation, and editable drawing tools.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Dual chart layout with independent data sources (`left` and `right`) and draggable split resize.
+- Replay controls for the active chart:
+  - Play/Pause
+  - Step 1 update
+  - Step to next timeframe bar
+  - Replay speed slider
+  - Cut mode (click chart to jump)
+  - Reset to latest bar
+- Optional cross-chart time sync so both charts align by timestamp.
+- Timeframe selector with presets (`1m`, `5m`, `15m`, `1h`, `4h`, `1d`) and custom values (like `45m`, `2d`).
+- Date jump mode that anchors to `9:30 AM America/New_York` and centers that point in the viewport.
+- Timezone selector for axis and crosshair time formatting.
+- Drawing tools:
+  - Trend line
+  - Rectangle
+  - Long/Short projection
+  - Fib retracement
+  - Per-drawing text/color settings
+  - Per-timeframe visibility settings
+- Upload `.txt` data files directly in the UI and load them per chart.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + TypeScript
+- Vite 7
+- Zustand for app state
+- TradingView Lightweight Charts + line tools plugins
+- Tailwind CSS 4
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Prerequisites
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- Node.js 18+ (Node 20+ recommended)
+- npm
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Install
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Run in Development
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run dev
 ```
+
+Open the URL shown in your terminal (typically `http://localhost:5173`).
+
+### Build
+
+```bash
+npm run build
+```
+
+### Preview Production Build
+
+```bash
+npm run preview
+```
+
+## Data Files
+
+Custom data files must be plain text with one candle per line in this format:
+
+```text
+yyyyMMdd HHmmss;open;high;low;close;volume
+```
+
+Example:
+
+```text
+20110505 130000;2843.25;2844.00;2842.75;2843.50;123
+```
+
+Notes:
+
+- Timestamps are parsed as UTC.
+- Data is sorted chronologically after parsing.
+- Volume is accepted in the file format but currently not used for chart rendering.
+
+## Dev API Endpoints (Vite Middleware)
+
+During `npm run dev`, the app exposes:
+
+- `GET /api/files` to list `.txt` files in `./data`
+- `POST /api/files` to save uploaded file content into `./data`
+- `GET /api/file-content?name=<filename>` to fetch file contents
+
+This middleware is for development server use.
+
+## Project Structure
+
+```text
+src/
+  components/        UI and chart orchestration
+  store/             Zustand replay state and actions
+  utils/             parsing, aggregation, and line tool helpers
+  types/             shared TypeScript types
+data/                local .txt market data files
+```
+
+## Current Notes
+
+- If no file is selected, each chart uses generated synthetic 1-minute candles.
+- Only one chart can autoplay at a time.
+- Drawings can be deleted with the `Delete` key when selected.
