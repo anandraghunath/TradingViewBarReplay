@@ -5,7 +5,7 @@ export interface Point {
     price: number;
 }
 
-export type DrawingType = 'line' | 'rectangle';
+export type DrawingType = 'line' | 'rectangle' | 'longProjection' | 'shortProjection' | 'fib50';
 
 export interface Drawing {
     id: string;

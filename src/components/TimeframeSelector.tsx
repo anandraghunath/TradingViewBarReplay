@@ -11,7 +11,7 @@ export const TimeframeSelector: React.FC = () => {
     const { timeframe, setTimeframe } = useReplayStore();
     const [customVal, setCustomVal] = useState('');
 
-    const presets: TimeframeStr[] = ['1m', '5m', '15m', '1h'];
+    const presets: TimeframeStr[] = ['1m', '5m', '15m', '1h', '4h', '1d'];
 
     const handleCustomSubmit = (e: React.FormEvent) => {
         e.preventDefault();
